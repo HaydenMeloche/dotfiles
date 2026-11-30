@@ -52,6 +52,7 @@ zstyle ':completion:*' menu no
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:complete:(cd|z):*' fzf-preview 'eza -1 --color=always $realpath'
+zstyle ':fzf-tab:complete:(cat|bat|less|nvim|vim|e):*' fzf-preview '[[ -d $realpath ]] && eza -1 --color=always $realpath || bat --color=always --style=numbers --line-range=:200 $realpath'
 
 [[ -f "$DOTFILES/lib/aliases.zsh" ]] && source "$DOTFILES/lib/aliases.zsh"
 
@@ -67,6 +68,14 @@ fi
 # Ctrl-R command-history search, Ctrl-T file search, and Alt-C directory search.
 if command -v fzf >/dev/null 2>&1; then
   source <(fzf --zsh)
+  export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
+  export FZF_ALT_C_OPTS="--preview 'eza -1 --color=always {}'"
+fi
+
+if command -v bat >/dev/null 2>&1; then
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+  export MANROFFOPT='-c'
+  export BAT_THEME='ansi'
 fi
 
 if [[ -d "$DOTFILES/custom" ]]; then
