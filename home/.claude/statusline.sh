@@ -27,6 +27,8 @@ if [[ -n $branch ]]; then
   (( untracked )) && flags+=" ?$untracked"
   [[ -n $flags ]] && color=$yellow || color=$green
   out+="$sep$(fg $color)"$''" $branch$flags"
+  wtline=$(wt -C "$dir" list statusline 2>/dev/null)
+  [[ $wtline == *"  "* ]] && out+="$sep${wtline#*  }"
 fi
 
 if [[ -n $pct ]]; then
