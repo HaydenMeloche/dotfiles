@@ -1,0 +1,11 @@
+{
+  "packages": [
+    "npm:@d3ara1n/pi-apply-patch",
+    "npm:pi-web-access",
+    "https://github.com/earendil-works/pi-claude-code",
+    "npm:pi-open-tui"
+  ],
+  "defaultProvider": "claude-code",
+  "defaultModel": "claude-opus-5-5",
+  "hideThinkingBlock": true
+}

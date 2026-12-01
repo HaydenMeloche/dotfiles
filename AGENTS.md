@@ -11,7 +11,7 @@ Personal macOS dotfiles. `bootstrap` installs everything; `README.md` lists what
 ## How files are installed
 
 - Most files under `home/` are symlinked into `~`, so editing `~/.zshrc` edits this repo.
-- Files that apps write machine state into are copied once instead of linked: `~/.codex/config.toml`, `~/.cursor/cli-config.json`, `~/.gitconfig.local`, `~/.ssh/config`. Don't symlink a file an app rewrites.
+- Files that apps write machine state into are copied once instead of linked: `~/.codex/config.toml`, `~/.cursor/cli-config.json`, `~/.pi/agent/settings.json`, `~/.gitconfig.local`, `~/.ssh/config`. Don't symlink a file an app rewrites.
 - A new config file needs a line in `bootstrap` and in the README's "What is configured" list.
 
 ## Lines apps add on their own

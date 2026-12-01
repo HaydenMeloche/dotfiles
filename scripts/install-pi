@@ -1,0 +1,17 @@
+#!/usr/bin/env zsh
+set -euo pipefail
+
+pi_bin="$HOME/.local/bin/pi"
+
+if command -v pi >/dev/null 2>&1; then
+  print "Pi is already installed: $(pi --version)"
+  exit 0
+fi
+
+if [[ -x "$pi_bin" ]]; then
+  print "Pi is already installed: $($pi_bin --version)"
+  exit 0
+fi
+
+# Official installer for macOS and Linux.
+curl -fsSL https://pi.dev/install.sh | sh
