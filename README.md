@@ -50,6 +50,7 @@ Use `dotfiles-update` later to update the repository, packages, and shell plugin
 - `home/.codex/config.toml` — starting Codex config (model, permissions, plugins), copied to `~/.codex/config.toml` on first install. Codex keeps trusted projects and hook state in its own copy.
 - `home/.codex/hooks.json` and `home/.codex/herdr-agent-state.sh` — report Codex session state to Herdr.
 - `home/AGENTS.md` — global coding agent instructions: Rex sessions and panes, working style, code changes, Git and PRs, and writing. `home/.claude/CLAUDE.md` is a symlink to it, `bootstrap` links it to `~/.codex/AGENTS.md`, and writes it with `alwaysApply: true` frontmatter to `~/.cursor/rules/agents.mdc`.
+- `home/skills/` — agent skills shared by Claude Code, Codex, and Pi: `pr-review-bots` (waiting for and answering Codex and Cursor Bugbot). `bootstrap` links each one into `~/.claude/skills/`, `~/.codex/skills/`, and `~/.pi/agent/skills/`.
 - `home/.claude/settings.json` — Claude Code display settings and the Rex SessionStart hook.
 - `home/.claude/statusline.sh` — status line in the style of pi-powerline-footer (model, folder, git status, context, and cost), linked to both `~/.claude/statusline.sh` and `~/.cursor/statusline.sh`.
 - `home/.cursor/cli-config.json` — starting Cursor Agent CLI config (status line, attribution off, auto-review, zen display), copied to `~/.cursor/cli-config.json` on first install. Cursor keeps auth, model picker state, and server caches in its own copy.

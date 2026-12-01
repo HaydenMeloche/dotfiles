@@ -70,6 +70,11 @@ link_file "$repo_dir/home/.cursor/hooks.json" "$HOME/.cursor/hooks.json"
 link_file "$repo_dir/home/.cursor/herdr-agent-state.sh" "$HOME/.cursor/herdr-agent-state.sh"
 link_file "$repo_dir/home/.claude/statusline.sh" "$HOME/.cursor/statusline.sh"
 write_cursor_agents_rule "$repo_dir/home/AGENTS.md" "$HOME/.cursor/rules/agents.mdc"
+for skill_dir in "$repo_dir"/home/skills/*(/); do
+  link_file "$skill_dir" "$HOME/.claude/skills/${skill_dir:t}"
+  link_file "$skill_dir" "$HOME/.codex/skills/${skill_dir:t}"
+  link_file "$skill_dir" "$HOME/.pi/agent/skills/${skill_dir:t}"
+done
 legacy_ship="$HOME/.codex/skills/ship"
 if [[ -L "$legacy_ship" && "$(readlink "$legacy_ship")" == "$repo_dir/home/.codex/skills/ship" ]]; then
   rm "$legacy_ship"
