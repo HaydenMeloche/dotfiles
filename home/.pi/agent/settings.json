@@ -3,9 +3,26 @@
     "npm:@d3ara1n/pi-apply-patch",
     "npm:pi-web-access",
     "https://github.com/earendil-works/pi-claude-code",
-    "npm:pi-open-tui"
+    "npm:pi-open-tui",
+    "npm:pi-schedule-prompt",
+    "npm:@netandreus/pi-cursor-provider"
   ],
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
-  "hideThinkingBlock": true
+  "hideThinkingBlock": true,
+  "enabledModels": [
+    "claude-code/claude-opus-5-5",
+    "claude-code/claude-sonnet-5-5",
+    "claude-code/claude-haiku-5-5",
+    "claude-code/claude-fable-5-2",
+    "xai/grok-4.7",
+    "openai-codex/gpt-6.2-sol",
+    "openai-codex/gpt-6.2-astra",
+    "openai-codex/gpt-6.1-terra",
+    "openai-codex/gpt-6-luna",
+    "cursor/gemini-4-neon-high",
+    "cursor/gemini-4-argon-medium",
+    "cursor/gemini-4-carbon-medium",
+    "cursor/gemini-4-hydrogen-high"
+  ]
 }

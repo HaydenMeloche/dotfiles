@@ -55,7 +55,7 @@ Use `dotfiles-update` later to update the repository, packages, and shell plugin
 - `home/.claude/statusline.sh` — status line in the style of pi-powerline-footer (model, folder, git status, context, and cost), linked to both `~/.claude/statusline.sh` and `~/.cursor/statusline.sh`.
 - `home/.cursor/cli-config.json` — starting Cursor Agent CLI config (status line, attribution off, auto-review, zen display), copied to `~/.cursor/cli-config.json` on first install. Cursor keeps auth, model picker state, and server caches in its own copy.
 - `home/.cursor/hooks.json` and `home/.cursor/herdr-agent-state.sh` — Cursor Agent CLI `sessionStart` hooks for Herdr session state and Rex terminal context.
-- `home/.pi/agent/settings.json` — starting Pi settings (packages: apply_patch, web access, Claude Code provider, pi-open-tui; default model; hidden thinking blocks), copied to `~/.pi/agent/settings.json` on first install. Pi installs listed packages on startup and keeps changelog and device state in its own copy.
+- `home/.pi/agent/settings.json` — starting Pi settings (packages: apply_patch, web access, Claude Code provider, pi-open-tui, pi-schedule-prompt, Cursor provider; default model; enabled models limited to the latest generation; hidden thinking blocks), copied to `~/.pi/agent/settings.json` on first install. Pi installs listed packages on startup and keeps changelog and device state in its own copy.
 - `home/.pi/agent/open-tui.json` — pi-open-tui layout: compact tool rows, no thinking preview, footer in the editor border.
 - `home/.pi/agent/extensions/herdr-agent-state.ts` — reports Pi session state to Herdr.
 - `home/.config/herdr/config.toml` — Herdr terminal theme, UI, status indicators, sound, and toast delivery preferences.
