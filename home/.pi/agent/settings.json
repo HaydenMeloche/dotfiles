@@ -10,6 +10,7 @@
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
   "hideThinkingBlock": true,
+  "quietStartup": "header",
   "enabledModels": [
     "claude-code/claude-opus-5-5",
     "claude-code/claude-sonnet-5-5",

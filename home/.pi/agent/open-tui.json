@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "header": true,
+  "header": false,
   "inlineFooter": true,
   "copyButtons": true,
   "settingsLanguage": "en",

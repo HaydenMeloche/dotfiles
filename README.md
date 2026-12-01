@@ -28,7 +28,7 @@ Use `dotfiles-update` later to update the repository, packages, and shell plugin
 ## Shell and terminal
 
 - `home/.zprofile` — Homebrew and Docker CLI environment setup.
-- `home/.zshrc` — shell defaults, PATH entries, NVM, SDKMAN!, Sheldon, direnv, fzf with bat and eza previews, bat as the man pager, zoxide, Herdr tab naming, and loading of private local settings.
+- `home/.zshrc` — shell defaults (including `CODE_DIR`, where repos live, default `~/code`), PATH entries, NVM, SDKMAN!, Sheldon, direnv, fzf with bat and eza previews, bat as the man pager, zoxide, Herdr tab naming, and loading of private local settings.
 - `lib/aliases.zsh` — common shell and Git aliases plus `killport`.
 - `lib/lscolors.zsh` — file-listing and completion colours.
 - `lib/smartdots.zsh` — expands repeated `.` keystrokes into parent-directory navigation.
@@ -55,9 +55,10 @@ Use `dotfiles-update` later to update the repository, packages, and shell plugin
 - `home/.claude/statusline.sh` — status line in the style of pi-powerline-footer (model, folder, git status, context, and cost), linked to both `~/.claude/statusline.sh` and `~/.cursor/statusline.sh`.
 - `home/.cursor/cli-config.json` — starting Cursor Agent CLI config (status line, attribution off, auto-review, zen display), copied to `~/.cursor/cli-config.json` on first install. Cursor keeps auth, model picker state, and server caches in its own copy.
 - `home/.cursor/hooks.json` and `home/.cursor/herdr-agent-state.sh` — Cursor Agent CLI `sessionStart` hooks for Herdr session state and Rex terminal context.
-- `home/.pi/agent/settings.json` — starting Pi settings (packages: apply_patch, web access, Claude Code provider, pi-open-tui, pi-schedule-prompt, Cursor provider; default model; enabled models limited to the latest generation; hidden thinking blocks), copied to `~/.pi/agent/settings.json` on first install. Pi installs listed packages on startup and keeps changelog and device state in its own copy.
-- `home/.pi/agent/open-tui.json` — pi-open-tui layout: compact tool rows, no thinking preview, footer in the editor border.
+- `home/.pi/agent/settings.json` — starting Pi settings (packages: apply_patch, web access, Claude Code provider, pi-open-tui, pi-schedule-prompt, Cursor provider; default model; enabled models limited to the latest generation; hidden thinking blocks; startup header without the model scope and loaded-resource listing), copied to `~/.pi/agent/settings.json` on first install. Pi installs listed packages on startup and keeps changelog and device state in its own copy.
+- `home/.pi/agent/open-tui.json` — pi-open-tui layout: header off so `welcome.ts` shows, compact tool rows, no thinking preview, footer in the editor border.
 - `home/.pi/agent/extensions/herdr-agent-state.ts` — reports Pi session state to Herdr.
+- `home/.pi/agent/extensions/welcome.ts` — Pi startup header in a box: time-of-day greeting, model and folder, last session in this directory, Git branch and status, your commits and lines changed over the last 7 days across repos under `$CODE_DIR`, and Pi usage stats.
 - `home/.config/herdr/config.toml` — Herdr terminal theme, UI, status indicators, sound, and toast delivery preferences.
 
 ## Coding agents in this repo

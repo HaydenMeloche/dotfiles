@@ -1,4 +1,5 @@
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+export CODE_DIR="${CODE_DIR:-$HOME/code}"
 export LANG="en_US.UTF-8"
 export PAGER="less"
 export EDITOR="nvim"
