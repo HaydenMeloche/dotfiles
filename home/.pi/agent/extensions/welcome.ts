@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { closeSync, openSync, readdirSync, readFileSync, readSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join } from "node:path";
 import { promisify } from "node:util";
@@ -56,19 +57,6 @@ function fileTime(file: string) {
 	return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : 0;
 }
 
-function headerCwd(file: string) {
-	const fd = openSync(file, "r");
-	try {
-		const buf = Buffer.alloc(1024);
-		const line = buf.toString("utf8", 0, readSync(fd, buf, 0, buf.length, 0)).split("\n")[0];
-		return JSON.parse(line).cwd as string;
-	} catch {
-		return undefined;
-	} finally {
-		closeSync(fd);
-	}
-}
-
 function lastSession(dir: string, current: string | undefined) {
 	let files: string[];
 	try {
@@ -98,35 +86,38 @@ function lastSession(dir: string, current: string | undefined) {
 	return label ? { label, at: last } : undefined;
 }
 
-function piStats() {
-	const days = new Set<string>();
-	const perProject = new Map<string, number>();
-	let today = 0;
-	let week = 0;
-	const todayKey = dayKey(new Date());
-	for (const dir of readdirSync(sessionsRoot, { withFileTypes: true })) {
-		if (!dir.isDirectory()) continue;
-		const path = join(sessionsRoot, dir.name);
-		for (const f of readdirSync(path)) {
-			if (!f.endsWith(".jsonl")) continue;
-			const t = fileTime(f);
-			if (!t) continue;
-			days.add(dayKey(new Date(t)));
-			if (dayKey(new Date(t)) === todayKey) today++;
-			if (Date.now() - t < 7 * DAY) {
-				week++;
-				perProject.set(path, (perProject.get(path) ?? 0) + 1);
+async function usageLine(theme: Theme) {
+	const now = Date.now();
+	const todayStart = new Date().setHours(0, 0, 0, 0);
+	const totals = [
+		{ label: "today", since: todayStart, tokens: 0, cost: 0 },
+		{ label: "7d", since: now - 7 * DAY, tokens: 0, cost: 0 },
+		{ label: "30d", since: now - 30 * DAY, tokens: 0, cost: 0 },
+	];
+	const files = (await readdir(sessionsRoot, { recursive: true })).filter((f) => f.endsWith(".jsonl")).map((f) => join(sessionsRoot, f));
+	await Promise.all(
+		files.map(async (file) => {
+			if ((await stat(file)).mtimeMs < now - 30 * DAY) return;
+			for (const line of (await readFile(file, "utf8")).split("\n")) {
+				if (!line.includes('"usage"')) continue;
+				try {
+					const e = JSON.parse(line);
+					const usage = e.message?.usage;
+					const t = Date.parse(e.timestamp);
+					if (!usage || !t) continue;
+					for (const bucket of totals) {
+						if (t < bucket.since) continue;
+						bucket.tokens += usage.totalTokens ?? 0;
+						bucket.cost += usage.cost?.total ?? 0;
+					}
+				} catch {}
 			}
-		}
-	}
-	const top = [...perProject].sort((a, b) => b[1] - a[1])[0];
-	let topName: string | undefined;
-	if (top) {
-		const newest = readdirSync(top[0]).filter((f) => f.endsWith(".jsonl")).sort().pop();
-		const cwd = newest && headerCwd(join(top[0], newest));
-		topName = cwd ? basename(cwd) : undefined;
-	}
-	return { today, week, streak: streak(days), topName };
+		}),
+	);
+	const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+	return totals
+		.map((b) => `${theme.fg("dim", b.label)} ${fmt(b.tokens)} ${theme.fg("success", `$${b.cost.toFixed(2)}`)}`)
+		.join(theme.fg("dim", " · "));
 }
 
 async function gitLine(cwd: string, theme: Theme) {
@@ -203,17 +194,20 @@ export default function (pi: ExtensionAPI) {
 		const cwd = ctx.sessionManager.getCwd();
 		const name = (process.env.USER ?? "friend").toLowerCase();
 		let last: ReturnType<typeof lastSession>;
-		let stats: ReturnType<typeof piStats> | undefined;
 		try {
 			last = lastSession(ctx.sessionManager.getSessionDir(), ctx.sessionManager.getSessionFile());
-		} catch {}
-		try {
-			stats = piStats();
 		} catch {}
 
 		ctx.ui.setHeader((tui, theme) => {
 			let repo: string | undefined;
 			let week: string | undefined;
+			let usage: string | undefined;
+			usageLine(theme)
+				.then((line) => {
+					usage = line;
+					tui.requestRender();
+				})
+				.catch(() => {});
 			weekLine(theme).then((line) => {
 				week = line;
 				tui.requestRender();
@@ -241,12 +235,7 @@ export default function (pi: ExtensionAPI) {
 					}
 					if (repo) body.push(`${dim("repo")}  ${repo}`);
 					if (week) body.push(`${dim("week")}  ${week}`);
-					if (stats) {
-						const parts = [`${stats.today} today`, `${stats.week} this week`];
-						if (stats.streak > 1) parts.push(`${stats.streak}-day streak`);
-						if (stats.topName) parts.push(`mostly ${stats.topName}`);
-						body.push(`${dim("pi")}  ${parts.join(dim(" · "))}`);
-					}
+					if (usage) body.push(`${dim("usage")}  ${usage}`);
 					body.push("");
 					const title = ` ${paint("Pi")} v${VERSION} `;
 					const top = paint("╭───") + title + paint("─".repeat(Math.max(0, inner - 3 - visibleWidth(title))) + "╮");
