@@ -1,4 +1,5 @@
 if command -v eza >/dev/null 2>&1; then
+  alias ls='eza -l'
   alias ll='eza -la --git'
   alias l='eza -F'
   alias la='eza -a'
