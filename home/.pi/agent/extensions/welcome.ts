@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { VERSION } from "@earendil-works/pi-coding-agent";
@@ -50,40 +50,6 @@ function center(text: string, width: number) {
 	const pad = width - visibleWidth(t);
 	const left = Math.floor(pad / 2);
 	return " ".repeat(left) + t + " ".repeat(pad - left);
-}
-
-function fileTime(file: string) {
-	const m = basename(file).match(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z/);
-	return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : 0;
-}
-
-function lastSession(dir: string, current: string | undefined) {
-	let files: string[];
-	try {
-		files = readdirSync(dir).filter((f) => f.endsWith(".jsonl")).map((f) => join(dir, f));
-	} catch {
-		return undefined;
-	}
-	const file = files.filter((f) => f !== current).sort().pop();
-	if (!file) return undefined;
-	let title: string | undefined;
-	let firstPrompt: string | undefined;
-	let last = fileTime(file);
-	for (const line of readFileSync(file, "utf8").split("\n")) {
-		if (!line) continue;
-		try {
-			const e = JSON.parse(line);
-			if (e.timestamp) last = Date.parse(e.timestamp) || last;
-			if (e.type === "session_info" && e.name) title = e.name;
-			if (!firstPrompt && e.type === "message" && e.message?.role === "user") {
-				const c = e.message.content;
-				const text = typeof c === "string" ? c : c?.find?.((b: { type: string }) => b.type === "text")?.text;
-				if (text) firstPrompt = text.replace(/\s+/g, " ").trim();
-			}
-		} catch {}
-	}
-	const label = title ?? (firstPrompt ? `"${firstPrompt}"` : undefined);
-	return label ? { label, at: last } : undefined;
 }
 
 async function usageLine(theme: Theme) {
@@ -193,10 +159,6 @@ export default function (pi: ExtensionAPI) {
 		if (ctx.mode !== "tui" || event.reason !== "startup") return;
 		const cwd = ctx.sessionManager.getCwd();
 		const name = (process.env.USER ?? "friend").toLowerCase();
-		let last: ReturnType<typeof lastSession>;
-		try {
-			last = lastSession(ctx.sessionManager.getSessionDir(), ctx.sessionManager.getSessionFile());
-		} catch {}
 
 		ctx.ui.setHeader((tui, theme) => {
 			let repo: string | undefined;
@@ -229,10 +191,6 @@ export default function (pi: ExtensionAPI) {
 					const where = cwd.startsWith(home) ? `~${cwd.slice(home.length)}` : cwd;
 					const body = ["", theme.bold(paint(text)), ""];
 					body.push(muted(`${model} · ${pi.getThinkingLevel()} effort`), dim(where), "");
-					if (last) {
-						const title = truncateToWidth(last.label, Math.max(10, inner - 30), "…");
-						body.push(`${dim("last")}  ${title} ${dim(`· ${ago(last.at)}`)}`);
-					}
 					if (repo) body.push(`${dim("repo")}  ${repo}`);
 					if (week) body.push(`${dim("week")}  ${week}`);
 					if (usage) body.push(`${dim("usage")}  ${usage}`);
