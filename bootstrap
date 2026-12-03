@@ -80,7 +80,6 @@ write_cursor_agents_rule "$repo_dir/home/AGENTS.md" "$HOME/.cursor/rules/agents.
 for skill_dir in "$repo_dir"/home/skills/*(/); do
   link_file "$skill_dir" "$HOME/.claude/skills/${skill_dir:t}"
   link_file "$skill_dir" "$HOME/.codex/skills/${skill_dir:t}"
-  link_file "$skill_dir" "$HOME/.pi/agent/skills/${skill_dir:t}"
 done
 legacy_ship="$HOME/.codex/skills/ship"
 if [[ -L "$legacy_ship" && "$(readlink "$legacy_ship")" == "$repo_dir/home/.codex/skills/ship" ]]; then

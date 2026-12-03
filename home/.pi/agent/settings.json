@@ -7,6 +7,7 @@
     "npm:pi-schedule-prompt",
     "npm:@netandreus/pi-cursor-provider"
   ],
+  "skills": ["~/.dotfiles/home/skills"],
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
   "hideThinkingBlock": true,
