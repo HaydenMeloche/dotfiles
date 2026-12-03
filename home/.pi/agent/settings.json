@@ -5,7 +5,8 @@
     "https://github.com/earendil-works/pi-claude-code",
     "npm:pi-open-tui",
     "npm:pi-schedule-prompt",
-    "npm:@netandreus/pi-cursor-provider"
+    "npm:@netandreus/pi-cursor-provider",
+    "npm:@jordyvanvorselen/pi-monitor"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "defaultProvider": "claude-code",
