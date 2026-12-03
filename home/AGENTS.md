@@ -61,7 +61,10 @@
 - Local files for the user to review (exports, screenshots, generated HTML) go
   on ~/Desktop. Images, GIFs and HTML: `open` them.
 - If the user offers to run something, give the raw command or SQL, not a script.
-- Number options so the user can reply "do 1 and 3".
+- When I need the user to pick before I can go on, ask with the question tool
+  if the harness has one (`ask_user_question` in Pi, `AskUserQuestion` in
+  Claude Code). Otherwise, or when just listing choices in a reply, number
+  options so the user can reply "do 1 and 3".
 
 ## Writing for the user
 - Plain, casual, direct. No corporate tone or marketing.
