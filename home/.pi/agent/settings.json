@@ -6,7 +6,8 @@
     "npm:pi-open-tui",
     "npm:pi-schedule-prompt",
     "npm:@netandreus/pi-cursor-provider",
-    "npm:@jordyvanvorselen/pi-monitor"
+    "npm:@jordyvanvorselen/pi-monitor",
+    "npm:@fyeeme/pi-todo"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "defaultProvider": "claude-code",

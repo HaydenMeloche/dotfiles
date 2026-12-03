@@ -5,6 +5,7 @@ export PAGER="less"
 export EDITOR="nvim"
 export VISUAL="$EDITOR"
 export GIT_USERNAME="HaydenMeloche"
+export PI_TODO_PATH="$HOME/.pi/agent/todos"
 
 setopt noclobber
 setopt auto_cd
