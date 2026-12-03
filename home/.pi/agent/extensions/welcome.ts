@@ -1,18 +1,14 @@
 import { execFile } from "node:child_process";
-import { readdirSync } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { VERSION } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 const run = promisify(execFile);
-const DAY = 86_400_000;
-const sessionsRoot = join(process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent"), "sessions");
-
-const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const agentDir = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent");
 
 function ago(ms: number) {
 	const m = Math.round((Date.now() - ms) / 60_000);
@@ -22,17 +18,6 @@ function ago(ms: number) {
 	if (h < 24) return `${h}h ago`;
 	const d = Math.round(h / 24);
 	return d === 1 ? "yesterday" : `${d} days ago`;
-}
-
-function streak(days: Set<string>) {
-	const d = new Date();
-	if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
-	let n = 0;
-	while (days.has(dayKey(d))) {
-		n++;
-		d.setDate(d.getDate() - 1);
-	}
-	return n;
 }
 
 function greeting(name: string) {
@@ -52,127 +37,126 @@ function center(text: string, width: number) {
 	return " ".repeat(left) + t + " ".repeat(pad - left);
 }
 
-async function usageLine(theme: Theme) {
-	const now = Date.now();
-	const todayStart = new Date().setHours(0, 0, 0, 0);
-	const totals = [
-		{ label: "today", since: todayStart, tokens: 0, cost: 0 },
-		{ label: "7d", since: now - 7 * DAY, tokens: 0, cost: 0 },
-		{ label: "30d", since: now - 30 * DAY, tokens: 0, cost: 0 },
-	];
-	const files = (await readdir(sessionsRoot, { recursive: true })).filter((f) => f.endsWith(".jsonl")).map((f) => join(sessionsRoot, f));
-	await Promise.all(
-		files.map(async (file) => {
-			if ((await stat(file)).mtimeMs < now - 30 * DAY) return;
-			for (const line of (await readFile(file, "utf8")).split("\n")) {
-				if (!line.includes('"usage"')) continue;
-				try {
-					const e = JSON.parse(line);
-					const usage = e.message?.usage;
-					const t = Date.parse(e.timestamp);
-					if (!usage || !t) continue;
-					for (const bucket of totals) {
-						if (t < bucket.since) continue;
-						bucket.tokens += usage.totalTokens ?? 0;
-						bucket.cost += usage.cost?.total ?? 0;
-					}
-				} catch {}
-			}
-		}),
-	);
-	const fmt = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
-	return totals
-		.map((b) => `${theme.fg("dim", b.label)} ${fmt(b.tokens)} ${theme.fg("success", `$${b.cost.toFixed(2)}`)}`)
-		.join(theme.fg("dim", " · "));
-}
-
 async function gitLine(cwd: string, theme: Theme) {
 	const git = (...args: string[]) => run("git", args, { cwd, timeout: 2000 }).then((r) => r.stdout.trim());
 	try {
-		const [branch, status, lastCommit, email] = await Promise.all([
+		const [branch, status, lastCommit] = await Promise.all([
 			git("branch", "--show-current"),
 			git("status", "--porcelain"),
 			git("log", "-1", "--format=%ct").catch(() => ""),
-			git("config", "user.email").catch(() => ""),
 		]);
-		const mine = email ? await git("log", `--author=${email}`, "--since=90.days", "--format=%cd", "--date=short").catch(() => "") : "";
 		const dirty = status ? status.split("\n").length : 0;
 		const parts = [theme.fg("accent", branch || "detached")];
 		parts.push(dirty ? theme.fg("warning", `${dirty} uncommitted`) : "clean");
 		if (lastCommit) parts.push(`last commit ${ago(Number(lastCommit) * 1000)}`);
-		const s = streak(new Set(mine.split("\n").filter(Boolean)));
-		if (s > 1) parts.push(`${s}-day commit streak`);
 		return parts.join(theme.fg("dim", " · "));
 	} catch {
 		return undefined;
 	}
 }
 
-function findRepos(dir: string, depth: number): string[] {
-	let entries;
-	try {
-		entries = readdirSync(dir, { withFileTypes: true });
-	} catch {
-		return [];
-	}
-	if (entries.some((e) => e.name === ".git")) return [dir];
-	if (depth === 0) return [];
-	return entries
-		.filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
-		.flatMap((e) => findRepos(join(dir, e.name), depth - 1));
+async function todoLines(cwd: string, theme: Theme) {
+	const dir = resolve(cwd, process.env.PI_TODO_PATH?.trim() || ".pi/todos");
+	const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(".md"));
+	const todos = (
+		await Promise.all(
+			files.map(async (f) => {
+				try {
+					return JSON.parse((await readFile(join(dir, f), "utf8")).split("\n\n")[0]);
+				} catch {
+					return undefined;
+				}
+			}),
+		)
+	)
+		.filter((t) => t && !/^(closed|done)$/i.test(t.status ?? ""))
+		.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+	const lines = todos.slice(0, 3).map((t) => `${theme.fg("dim", "todo")}  ${t.title || t.id}`);
+	if (todos.length > 3) lines.push(theme.fg("dim", `+${todos.length - 3} more`));
+	return lines;
 }
 
-async function weekLine(theme: Theme) {
-	const repos = findRepos(process.env.CODE_DIR ?? join(homedir(), "code"), 3);
-	const logs = await Promise.all(
-		repos.map(async (cwd) => {
-			const git = (...args: string[]) => run("git", args, { cwd, timeout: 3000 }).then((r) => r.stdout.trim());
-			try {
-				const email = await git("config", "user.email");
-				return await git("log", "--branches", `--author=${email}`, "--since=7.days", "--shortstat", "--format=@%cd", "--date=short");
-			} catch {
-				return "";
-			}
-		}),
-	);
-	let commits = 0;
-	let added = 0;
-	let removed = 0;
-	let active = 0;
-	for (const log of logs) {
-		if (log) active++;
-		for (const line of log.split("\n")) {
-			if (line.startsWith("@")) commits++;
-			added += Number(line.match(/(\d+) insertion/)?.[1] ?? 0);
-			removed += Number(line.match(/(\d+) deletion/)?.[1] ?? 0);
-		}
+const prQuery = `{
+	mine: search(query: "is:pr is:open author:@me archived:false sort:updated-desc", type: ISSUE, first: 5) {
+		issueCount
+		nodes { ... on PullRequest { number url title isDraft reviewDecision repository { name } commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } } }
 	}
-	if (!commits) return "no commits this week";
-	return [
-		`${commits} commit${commits === 1 ? "" : "s"} in ${active} repo${active === 1 ? "" : "s"}`,
-		`${theme.fg("success", `+${added}`)} ${theme.fg("error", `-${removed}`)}`,
-	].join(theme.fg("dim", " · "));
+	reviews: search(query: "is:pr is:open user-review-requested:@me archived:false", type: ISSUE) { issueCount }
+}`;
+
+async function prLines(theme: Theme) {
+	const { stdout } = await run("gh", ["api", "graphql", "-f", `query=${prQuery}`], { timeout: 8000 });
+	const { mine, reviews } = JSON.parse(stdout).data;
+	const lines = mine.nodes.map((pr: any) => {
+		const ci = pr.commits.nodes[0]?.commit.statusCheckRollup?.state;
+		const state = pr.isDraft
+			? theme.fg("dim", "draft")
+			: ci === "FAILURE" || ci === "ERROR"
+				? theme.fg("error", "CI failing")
+				: ci === "PENDING" || ci === "EXPECTED"
+					? theme.fg("warning", "CI running")
+					: pr.reviewDecision === "APPROVED"
+						? theme.fg("success", "approved")
+						: pr.reviewDecision === "CHANGES_REQUESTED"
+							? theme.fg("warning", "changes requested")
+							: "needs review";
+		const title = truncateToWidth(pr.title, 40, "…");
+		return `${theme.fg("dim", "pr")}  ${theme.fg("accent", `\x1b]8;;${pr.url}\x07${pr.repository.name}#${pr.number}\x1b]8;;\x07`)} ${state} ${theme.fg("dim", title)}`;
+	});
+	if (mine.issueCount > mine.nodes.length) lines.push(theme.fg("dim", `+${mine.issueCount - mine.nodes.length} more`));
+	if (reviews.issueCount) lines.push(theme.fg("warning", `${reviews.issueCount} PR${reviews.issueCount === 1 ? "" : "s"} waiting on your review`));
+	return lines;
+}
+
+function when(ms: number) {
+	const d = new Date(ms);
+	const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+	const days = Math.round((new Date(ms).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
+	if (days === 0) return time;
+	if (days === 1) return `tomorrow ${time}`;
+	return `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${time}`;
+}
+
+async function scheduleLines(theme: Theme) {
+	const dir = join(agentDir, "schedule-prompts/projects");
+	const files = (await readdir(dir).catch(() => [])).filter((f) => f.endsWith(".json"));
+	const jobs = (
+		await Promise.all(files.map((f) => readFile(join(dir, f), "utf8").then((s) => JSON.parse(s).jobs ?? []).catch(() => [])))
+	)
+		.flat()
+		.filter((j) => j.enabled)
+		.map((j) => ({ ...j, at: Date.parse(j.nextRun ?? (j.type === "once" ? j.schedule : "")) }))
+		.filter((j) => j.at > Date.now())
+		.sort((a, b) => a.at - b.at);
+	const lines = jobs.slice(0, 2).map((j) => `${theme.fg("dim", "next")}  ${theme.fg("accent", when(j.at))} ${j.name}`);
+	if (jobs.length > 2) lines.push(theme.fg("dim", `+${jobs.length - 2} more scheduled`));
+	return lines;
 }
 
 export default function (pi: ExtensionAPI) {
 	pi.on("session_start", async (event, ctx) => {
-		if (ctx.mode !== "tui" || event.reason !== "startup") return;
+		if (ctx.mode !== "tui" || (event.reason !== "startup" && event.reason !== "new")) return;
 		const cwd = ctx.sessionManager.getCwd();
 		const name = (process.env.USER ?? "friend").toLowerCase();
 
 		ctx.ui.setHeader((tui, theme) => {
 			let repo: string | undefined;
-			let week: string | undefined;
-			let usage: string | undefined;
-			usageLine(theme)
-				.then((line) => {
-					usage = line;
-					tui.requestRender();
+			let todos: string[] = [];
+			let prs: string[] = [];
+			let scheduled: string[] = [];
+			todoLines(cwd, theme).then((lines) => {
+				todos = lines;
+				if (lines.length) tui.requestRender();
+			});
+			prLines(theme)
+				.then((lines) => {
+					prs = lines;
+					if (lines.length) tui.requestRender();
 				})
 				.catch(() => {});
-			weekLine(theme).then((line) => {
-				week = line;
-				tui.requestRender();
+			scheduleLines(theme).then((lines) => {
+				scheduled = lines;
+				if (lines.length) tui.requestRender();
 			});
 			gitLine(cwd, theme).then((line) => {
 				repo = line;
@@ -189,11 +173,12 @@ export default function (pi: ExtensionAPI) {
 					const model = ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : "no model";
 					const home = homedir();
 					const where = cwd.startsWith(home) ? `~${cwd.slice(home.length)}` : cwd;
-					const body = ["", theme.bold(paint(text)), ""];
+					const body = ["", `${theme.bold(paint(text))} 👋`, ""];
 					body.push(muted(`${model} · ${pi.getThinkingLevel()} effort`), dim(where), "");
 					if (repo) body.push(`${dim("repo")}  ${repo}`);
-					if (week) body.push(`${dim("week")}  ${week}`);
-					if (usage) body.push(`${dim("usage")}  ${usage}`);
+					if (todos.length) body.push("", ...todos);
+					if (scheduled.length) body.push("", ...scheduled);
+					if (prs.length) body.push("", ...prs);
 					body.push("");
 					const title = ` ${paint("Pi")} v${VERSION} `;
 					const top = paint("╭───") + title + paint("─".repeat(Math.max(0, inner - 3 - visibleWidth(title))) + "╮");
