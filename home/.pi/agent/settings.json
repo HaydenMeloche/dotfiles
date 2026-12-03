@@ -8,7 +8,8 @@
     "npm:@netandreus/pi-cursor-provider",
     "npm:@jordyvanvorselen/pi-monitor",
     "npm:@fyeeme/pi-todo",
-    "npm:@ogulcancelik/pi-session-recall"
+    "npm:@ogulcancelik/pi-session-recall",
+    "npm:@juicesharp/rpiv-ask-user-question"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "defaultProvider": "claude-code",
