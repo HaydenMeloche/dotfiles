@@ -7,7 +7,8 @@
     "npm:pi-schedule-prompt",
     "npm:@netandreus/pi-cursor-provider",
     "npm:@jordyvanvorselen/pi-monitor",
-    "npm:@fyeeme/pi-todo"
+    "npm:@fyeeme/pi-todo",
+    "npm:@ogulcancelik/pi-session-recall"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "defaultProvider": "claude-code",
