@@ -72,6 +72,8 @@
   cache key ignores the locale", not "The cause. The cache key ignores the
   locale."
 - Slack summaries: two lines max.
+- Write every PR or issue mention as a markdown link with the full URL,
+  e.g. `[api#123](https://github.com/acme/api/pull/123)`, never a bare `#123`.
 - Clear and concise over polished. Lead with the fact; cut setup, narration
   and meta-framing ("this page explains…", "at the start of the week…",
   "this week…").
