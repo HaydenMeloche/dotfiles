@@ -52,6 +52,8 @@
   asking or guessing.
 - Watch CI, PR checks, deploys and slow commands with the harness's
   background tools, not `sleep` loops or `gh run watch` in the foreground.
+- Don't `pkill -f` a pattern that also appears in my own command; kill by PID.
+- Before a long batch run, try the script on one item first.
 
 ## Handing things to the user
 - Answer in chat by default. Only make an artifact (a new hosted page or doc)
