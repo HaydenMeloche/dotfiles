@@ -9,9 +9,47 @@
     "npm:@jordyvanvorselen/pi-monitor",
     "npm:@fyeeme/pi-todo",
     "npm:@ogulcancelik/pi-session-recall",
-    "npm:@juicesharp/rpiv-ask-user-question"
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:@ian-pascoe/pi-lsp"
   ],
   "skills": ["~/.dotfiles/home/skills"],
+  "lsp": {
+    "timeouts": { "diagnosticsMs": 8000 },
+    "servers": {
+      "typescript": {
+        "command": "tsc",
+        "args": ["--lsp", "--stdio"],
+        "languages": [
+          { "extensions": [".ts", ".mts", ".cts"], "languageId": "typescript" },
+          { "extensions": [".tsx"], "languageId": "typescriptreact" },
+          { "extensions": [".js", ".mjs", ".cjs"], "languageId": "javascript" },
+          { "extensions": [".jsx"], "languageId": "javascriptreact" }
+        ],
+        "rootMarkers": ["tsconfig.json", "jsconfig.json", "package.json"]
+      },
+      "go": {
+        "command": "gopls",
+        "languages": [{ "extensions": [".go"], "languageId": "go" }],
+        "rootMarkers": ["go.mod"]
+      },
+      "python": {
+        "command": "pyright-langserver",
+        "args": ["--stdio"],
+        "languages": [{ "extensions": [".py"], "languageId": "python" }],
+        "rootMarkers": ["pyproject.toml", "setup.py", "requirements.txt"]
+      },
+      "bash": {
+        "command": "bash-language-server",
+        "args": ["start"],
+        "languages": [{ "extensions": [".sh", ".bash"], "languageId": "shellscript" }]
+      },
+      "lua": {
+        "command": "lua-language-server",
+        "languages": [{ "extensions": [".lua"], "languageId": "lua" }],
+        "settings": { "Lua": { "diagnostics": { "globals": ["vim"] } } }
+      }
+    }
+  },
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
   "hideThinkingBlock": true,
