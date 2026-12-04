@@ -50,8 +50,8 @@
 ## Verifying
 - Check things myself with the CLIs the user has (aws, gh, sentry, psql) before
   asking or guessing.
-- Watch CI, PR checks, deploys and slow commands with the `monitor` tool, not
-  `sleep` loops or `gh run watch` in the foreground.
+- Watch CI, PR checks, deploys and slow commands with the harness's
+  background tools, not `sleep` loops or `gh run watch` in the foreground.
 
 ## Handing things to the user
 - Answer in chat by default. Only make an artifact (a new hosted page or doc)
