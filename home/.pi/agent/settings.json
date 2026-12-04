@@ -11,7 +11,8 @@
     "npm:@ogulcancelik/pi-session-recall",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@ian-pascoe/pi-lsp",
-    "npm:pi-subagents"
+    "npm:pi-subagents",
+    "npm:pi-pr-glance"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "lsp": {
