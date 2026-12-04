@@ -303,6 +303,8 @@ local function html_lines(html)
   html = html:gsub('^<div style="font%-family[^"]*">', "")
   local lines = {}
   for l in (html .. "\n"):gmatch("([^\n]*)\n") do
+    local links = {}
+    for href in l:gmatch('<a href="([^"]*)"') do links[#links + 1] = unescape(href) end
     local text, code, bg, pos = {}, {}, false, 1
     local code_starts, code_ends = false, false
     while true do
@@ -325,7 +327,7 @@ local function html_lines(html)
     local after = unescape(l:sub(pos))
     text[#text + 1] = after
     if not after:match("^%s*$") then code_ends = false end
-    lines[#lines + 1] = { text = table.concat(text), code = code, bg = bg,
+    lines[#lines + 1] = { text = table.concat(text), code = code, bg = bg, links = links,
                           code_starts = code_starts, code_ends = code_ends }
   end
   for i = 1, #lines - 1 do
@@ -560,6 +562,9 @@ local function mentioned_paths(html, dir)
     for _, q in ipairs(sql[i] or {}) do add(q, "sql") end
     for _, c in ipairs(line_commands(hl[i], dir)) do add(c, "cmd") end
     for _, u in ipairs(line_urls(lines[i])) do add(u, "url") end
+    for j = #hl[i].links, 1, -1 do
+      if hl[i].links[j]:match("^https?://") then add(hl[i].links[j], "url") end
+    end
     local toks = {}
     for t in lines[i]:gmatch(TOKEN) do toks[#toks + 1] = t end
     for j = #toks, 1, -1 do
