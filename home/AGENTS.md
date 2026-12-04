@@ -1,7 +1,6 @@
 # Working style
 
-- Do implementation work myself. Subagents are for broad read-only searches,
-  parallel research, or an independent review, and should be rare.
+- Subagents are allowed without asking; use them when they'd help.
 - Before coding, state assumptions that change the result. If a simpler
   approach exists, say so and push back.
 - When asked how something would work or to explain an approach, answer and

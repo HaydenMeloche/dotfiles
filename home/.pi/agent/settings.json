@@ -10,7 +10,8 @@
     "npm:@fyeeme/pi-todo",
     "npm:@ogulcancelik/pi-session-recall",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:@ian-pascoe/pi-lsp"
+    "npm:@ian-pascoe/pi-lsp",
+    "npm:pi-subagents"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "lsp": {
