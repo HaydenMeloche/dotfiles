@@ -89,13 +89,6 @@ if [[ -d "$DOTFILES/custom" ]]; then
   for file in "$DOTFILES"/custom/*.zsh(N); do source "$file"; done
 fi
 
-# Keep Herdr tab names in sync with the foreground command.
-for _herdr_rename_hook in "$HOME"/.config/herdr/plugins/github/herdr-automatic-rename-*/shell/hook.zsh(N); do
-  source "$_herdr_rename_hook"
-  break
-done
-unset _herdr_rename_hook
-
 # This file is intentionally untracked: tokens, work endpoints, and local paths go here.
 [[ -f "$HOME/.zshlocal" ]] && source "$HOME/.zshlocal"
 
