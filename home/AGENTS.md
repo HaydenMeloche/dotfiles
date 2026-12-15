@@ -55,6 +55,14 @@
 - Don't `pkill -f` a pattern that also appears in my own command; kill by PID.
 - Before a long batch run, try the script on one item first.
 
+## Shell
+- A command's exit code is the last command's. When a lookup chain may end in
+  a `grep`, `rg`, `diff`, `ls` or `which` that finds nothing, end it with
+  `|| true` so it isn't reported as a failure.
+- Java comes from SDKMAN (`~/.sdkman/candidates/java/<version>`), not
+  `/usr/libexec/java_home`, which finds no JDK. Set
+  `JAVA_HOME=~/.sdkman/candidates/java/<version>` for a specific version.
+
 ## Handing things to the user
 - Answer in chat by default. Only make an artifact (a new hosted page or doc)
   when asked.
