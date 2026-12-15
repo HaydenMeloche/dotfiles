@@ -38,7 +38,7 @@ vim.lsp.enable({ "bashls", "gopls", "lua_ls", "pyright", "ts_ls" })
 vim.keymap.set("n", "gd", vim.lsp.buf.definition)
 
 require("nvim-tree").setup({})
-vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeFindFileToggle<cr>")
+vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeFindFile<cr>")
 
 local fzf = require("fzf-lua")
 fzf.setup({})
