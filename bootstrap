@@ -71,6 +71,7 @@ link_file "$repo_dir/home/.pi/agent/open-tui.json" "$HOME/.pi/agent/open-tui.jso
 link_file "$repo_dir/home/.pi/agent/extensions/welcome.ts" "$HOME/.pi/agent/extensions/welcome.ts"
 link_file "$repo_dir/home/.pi/agent/extensions/tool-rows.ts" "$HOME/.pi/agent/extensions/tool-rows.ts"
 link_file "$repo_dir/home/.pi/agent/extensions/indicator.ts" "$HOME/.pi/agent/extensions/indicator.ts"
+link_file "$repo_dir/home/.pi/agent/extensions/title.ts" "$HOME/.pi/agent/extensions/title.ts"
 link_file "$repo_dir/home/.pi/agent/prompts/split-commits.md" "$HOME/.pi/agent/prompts/split-commits.md"
 link_file "$repo_dir/home/.pi/agent/prompts/review.md" "$HOME/.pi/agent/prompts/review.md"
 link_file "$repo_dir/home/.codex/hooks.json" "$HOME/.codex/hooks.json"
