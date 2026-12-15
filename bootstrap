@@ -49,11 +49,12 @@ for source_path in \
   link_file "$source_path" "$HOME/${source_path:t}"
 done
 mkdir -p "$HOME/.config/sheldon" "$HOME/.config/ghostty" "$HOME/.config/nvim" \
-  "$HOME/.config/rex" "$HOME/.config/worktrunk" \
+  "$HOME/.config/herdr" "$HOME/.config/rex" "$HOME/.config/worktrunk" \
   "$HOME/.claude" "$HOME/.codex/skills" "$HOME/.cursor/rules" "$HOME/.pi/agent" \
   "$HOME/.ssh"
 link_file "$repo_dir/home/.config/sheldon/plugins.toml" "$HOME/.config/sheldon/plugins.toml"
 link_file "$repo_dir/home/.config/ghostty/config" "$HOME/.config/ghostty/config"
+[[ -f "$HOME/.config/herdr/config.toml" ]] || cp "$repo_dir/home/.config/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 link_file "$repo_dir/home/.config/rex/init.lua" "$HOME/.config/rex/init.lua"
 link_file "$repo_dir/home/.config/rex/rex_open.lua" "$HOME/.config/rex/rex_open.lua"
 link_file "$repo_dir/home/.config/nvim/init.lua" "$HOME/.config/nvim/init.lua"

@@ -1,0 +1,34 @@
+onboarding = false
+
+[keys]
+prefix = "ctrl+w"
+focus_agent = "alt+1..9"
+split_horizontal = "prefix+s"
+settings = "prefix+shift+s"
+close_pane = "prefix+q"
+detach = "prefix+shift+q"
+cycle_pane_next = "prefix+w"
+workspace_picker = "prefix+tab"
+previous_tab = "prefix+shift+h"
+next_tab = "prefix+shift+l"
+previous_workspace = "prefix+shift+k"
+next_workspace = "prefix+shift+j"
+
+[[keys.command]]
+key = "alt+0"
+type = "shell"
+command = "pane=$(herdr agent list | jq -er '.result.agents[9].pane_id // empty') && herdr agent focus \"$pane\""
+description = "Focus tenth agent"
+
+[theme]
+name = "tokyo-night"
+auto_switch = false
+
+[ui.sidebar.agents]
+# pi-monitor: monitor rows, added by /monitors herdr. Remove the $mon rows to undo.
+rows = [
+  ["state_icon", "machine", "workspace", "tab"],
+  ["agent"],
+  [{ token = "$mon", rules = [{ starts_with = "✗", fg = "#F06F88" }, { starts_with = "◔", fg = "#F06F88" }, { starts_with = "✓", fg = "#83AF53" }, { starts_with = "◐", fg = "#C5954E" }, { starts_with = "⏳", fg = "#C5954E" }, { starts_with = "‖", fg = "#C5954E" }] }],
+  [{ token = "$mon_fail", fg = "#F06F88" }, { token = "$mon_run", fg = "#C5954E" }, { token = "$mon_wait", fg = "#C5954E" }, { token = "$mon_ok", fg = "#83AF53" }],
+]
