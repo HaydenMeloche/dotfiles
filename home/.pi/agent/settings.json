@@ -13,7 +13,8 @@
     "./extensions/patch-lsp.ts",
     "npm:@ian-pascoe/pi-lsp",
     "npm:pi-subagents",
-    "npm:pi-github-glance"
+    "npm:pi-github-glance",
+    "npm:@datadog/pi-plugin"
   ],
   "skills": ["~/.dotfiles/home/skills"],
   "lsp": {
