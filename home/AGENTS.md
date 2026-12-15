@@ -43,7 +43,7 @@
   `gh pr view`. If it's merged, run `ds down` in the worktree if it has a
   devstack (`ds ls`), then `wt remove <branch>` to remove the worktree and
   local branch, then delete the remote branch if GitHub didn't and close any
-  Rex tabs I opened for it. Never pass `-f` or `-D` to `wt remove`. Never delete a
+  Herdr tabs I opened for it. Never pass `-f` or `-D` to `wt remove`. Never delete a
   worktree or branch I didn't create, or one with uncommitted or unpushed work;
   ask instead.
 
@@ -88,12 +88,13 @@
   ("One way in. No way in.") or dramatic rhythm. Headings name the thing
   plainly ("Network changes, Nov 17–21").
 
-# Rex
+# Herdr
 
-When `REX_SESSION` is set, I'm running in a Rex pane. `rex skill show` prints
-the CLI guide (in Claude Code it's also the `rex` skill).
+When `HERDR_ENV=1`, I'm running in a Herdr pane. `herdr --skill` prints the
+CLI guide. Target my pane with `--current` or `$HERDR_PANE_ID`, not whichever
+pane has focus. Create tabs in `"$HERDR_WORKSPACE_ID"`.
 
-- One agent per session, and never two agents in the same checkout.
+- One agent per pane, and never two agents in the same checkout.
 - Open a pane only when the user needs to see or type something, or the
   project says to use one. Run tests, builds and log tails as background
   shell commands, not in panes.
@@ -102,21 +103,9 @@ the CLI guide (in Claude Code it's also the `rex` skill).
   no terminal to read a password from. Ask the user to say when they're done,
   check the result, then close the split.
 - Tab names: **Server** for dev servers and workers (one pane per service,
-  `--focus=false --keep-open`), **Review** for diffs, `gr`, `lazygit`, and
+  `--no-focus`), **Review** for diffs, `gr`, `lazygit`, and
   **Shell** for the user's terminal.
 - Never type into my own pane or the Shell tab, and read Shell only when asked.
   Don't move the user's focus unless they should look now.
 - Close panes I opened once their step is done. At the end of a task, list what
   I left running and ask before closing anything I didn't open.
-
-## Session names
-
-Name the session once the first request makes the work clear:
-`rex session rename "$REX_SESSION" '<label>'`.
-
-- Format: `<Project> - <task>`, e.g. `Dotfiles - Claude config sync`.
-- Project is the repo or the area of it the work is in, Title Case. Task is a
-  few words in sentence case.
-- Keep a leading number (`3 Dotfiles - ...`); it's the session's Alt-number.
-- Keep the label if it already describes the same work. Don't rename again
-  for small detours.
