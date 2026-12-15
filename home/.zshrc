@@ -101,5 +101,13 @@ if command -v zoxide >/dev/null 2>&1; then
   zoxide-jump() { zle push-input; BUFFER="zi"; zle accept-line }
   zle -N zoxide-jump
   bindkey '\ez' zoxide-jump
+
+  # `z foo<Tab>` lists zoxide's matches for foo, falling back to local folders.
+  _z_zoxide() {
+    (( CURRENT == 2 )) && [[ -n $PREFIX ]] || { _cd -/; return }
+    local -a dirs=(${(f)"$(zoxide query -l --exclude "$PWD" -- $PREFIX 2>/dev/null)"})
+    (( $#dirs )) && compadd -U -V zoxide -- $dirs || _cd -/
+  }
+  compdef _z_zoxide z
 fi
 
