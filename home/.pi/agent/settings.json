@@ -73,6 +73,7 @@
   "defaultModel": "claude-opus-5-5",
   "hideThinkingBlock": true,
   "quietStartup": "header",
+  "editorPaddingX": 1,
   "terminal": {
     "images": "kitty"
   },
