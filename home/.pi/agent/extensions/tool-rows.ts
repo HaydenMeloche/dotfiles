@@ -130,11 +130,13 @@ function renderer(toolName: string): ToolRenderers {
 			const args = (context as any).args ?? {};
 			const row = rows(ctx.cwd)[toolName](args);
 			const r = result as Result;
-			const icon = ctx.isError ? theme.fg("error", "✗") : theme.fg("success", "✓");
+			const soft = toolName === "bash" && ctx.isError && /Command exited with code 1$/.test(textOf(r).trimEnd());
+			const isError = ctx.isError && !soft;
+			const icon = soft ? theme.fg("muted", "•") : isError ? theme.fg("error", "✗") : theme.fg("success", "✓");
 			const secs = ctx.durationMs && ctx.durationMs >= 1000 ? `${(ctx.durationMs / 1000).toFixed(1)}s` : "";
 			const head = header(theme, icon, row, [row.summary?.(r) ?? "", secs], ctx.outputPad);
-			const body = ctx.isError ? lines(textOf(r)) : (row.body?.(r) ?? []);
-			const rest = expanded || ctx.isError ? preview(theme, body, expanded, !!row.tail, ctx.isError, ctx) : [];
+			const body = isError ? lines(textOf(r)) : (row.body?.(r) ?? []);
+			const rest = expanded || isError ? preview(theme, body, expanded, !!row.tail, isError, ctx) : [];
 			if (!rest.length) return head;
 			const wrapped = new Container();
 			wrapped.addChild(head);
