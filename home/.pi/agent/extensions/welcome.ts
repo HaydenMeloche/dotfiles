@@ -1,11 +1,11 @@
 import { execFile } from "node:child_process";
-import { readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { VERSION } from "@earendil-works/pi-coding-agent";
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { getCapabilities, getPngDimensions, renderImage, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
 const run = promisify(execFile);
 const agentDir = process.env.PI_CODING_AGENT_DIR ?? join(homedir(), ".pi/agent");
@@ -108,6 +108,19 @@ async function prLines(theme: Theme) {
 	return lines;
 }
 
+const avatarPath = join(homedir(), ".cache/pi/avatar.png");
+
+async function avatar() {
+	const cached = await readFile(avatarPath, "base64").catch(() => undefined);
+	if (cached) return cached;
+	const { stdout } = await run("gh", ["api", "user", "-q", ".avatar_url"], { timeout: 5000 });
+	await mkdir(join(homedir(), ".cache/pi"), { recursive: true });
+	const jpg = `${avatarPath}.src`;
+	await run("curl", ["-fsSL", "-o", jpg, `${stdout.trim()}&s=160`], { timeout: 8000 });
+	await run("sips", ["-s", "format", "png", jpg, "--out", avatarPath], { timeout: 5000 });
+	return readFile(avatarPath, "base64");
+}
+
 function when(ms: number) {
 	const d = new Date(ms);
 	const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -144,6 +157,16 @@ export default function (pi: ExtensionAPI) {
 			let todos: string[] = [];
 			let prs: string[] = [];
 			let scheduled: string[] = [];
+			let image: { sequence: string; columns: number; rows: number } | undefined;
+			if (getCapabilities().images) {
+				avatar()
+					.then((png) => {
+						const dims = getPngDimensions(png);
+						image = (dims && renderImage(png, dims, { maxWidthCells: 10, moveCursor: false })) || undefined;
+						if (image) tui.requestRender();
+					})
+					.catch(() => {});
+			}
 			todoLines(cwd, theme).then((lines) => {
 				todos = lines;
 				if (lines.length) tui.requestRender();
@@ -173,7 +196,13 @@ export default function (pi: ExtensionAPI) {
 					const model = ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : "no model";
 					const home = homedir();
 					const where = cwd.startsWith(home) ? `~${cwd.slice(home.length)}` : cwd;
-					const body = ["", `${theme.bold(paint(text))} 👋`, ""];
+					const avatarRows: string[] = [];
+					if (image && inner > image.columns + 4) {
+						const left = Math.floor((inner - image.columns) / 2);
+						const blank = " ".repeat(inner);
+						avatarRows.push(" ".repeat(left) + image.sequence + " ".repeat(inner - left), ...Array(image.rows - 1).fill(blank), blank);
+					}
+					const body = [`${theme.bold(paint(text))} 👋`, ""];
 					body.push(muted(`${model} · ${pi.getThinkingLevel()} effort`), dim(where), "");
 					if (repo) body.push(`${dim("repo")}  ${repo}`);
 					if (todos.length) body.push("", ...todos);
@@ -184,6 +213,8 @@ export default function (pi: ExtensionAPI) {
 					const top = paint("╭───") + title + paint("─".repeat(Math.max(0, inner - 3 - visibleWidth(title))) + "╮");
 					return [
 						top,
+						paint("│") + " ".repeat(inner) + paint("│"),
+						...avatarRows.map((l) => paint("│") + l + paint("│")),
 						...body.map((l) => paint("│") + center(l, inner) + paint("│")),
 						paint(`╰${"─".repeat(inner)}╯`),
 					];
