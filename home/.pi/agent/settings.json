@@ -46,6 +46,21 @@
         "args": ["start"],
         "languages": [{ "extensions": [".sh", ".bash"], "languageId": "shellscript" }]
       },
+      "json": {
+        "command": "vscode-json-language-server",
+        "args": ["--stdio"],
+        "languages": [{ "extensions": [".json"], "languageId": "json" }]
+      },
+      "yaml": {
+        "command": "yaml-language-server",
+        "args": ["--stdio"],
+        "languages": [{ "extensions": [".yaml", ".yml"], "languageId": "yaml" }]
+      },
+      "sql": {
+        "command": "sql-language-server",
+        "args": ["up", "--method", "stdio"],
+        "languages": [{ "extensions": [".sql"], "languageId": "sql" }]
+      },
       "lua": {
         "command": "lua-language-server",
         "languages": [{ "extensions": [".lua"], "languageId": "lua" }],
