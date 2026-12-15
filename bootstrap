@@ -90,4 +90,5 @@ fi
 [[ -f "$HOME/.ssh/config" ]] || cp "$repo_dir/home/.ssh/config.example" "$HOME/.ssh/config"
 touch "$HOME/.zshlocal"
 sheldon lock --update
+npm install --prefix "$repo_dir/home/.pi/agent/extensions" --silent
 print 'Dotfiles installed. Add private environment values to ~/.zshlocal.'

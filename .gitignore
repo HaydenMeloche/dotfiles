@@ -9,3 +9,4 @@ home/.ssh/known_hosts*
 **/.env
 !home/.cursor/
 !home/.cursor/**
+node_modules/
