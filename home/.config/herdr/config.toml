@@ -3,6 +3,8 @@ onboarding = false
 [keys]
 prefix = "ctrl+w"
 focus_agent = "alt+1..9"
+previous_agent = "alt+["
+next_agent = "alt+]"
 split_horizontal = "prefix+s"
 settings = "prefix+shift+s"
 close_pane = "prefix+q"
