@@ -10,6 +10,7 @@
     "npm:@fyeeme/pi-todo",
     "npm:@ogulcancelik/pi-session-recall",
     "npm:@juicesharp/rpiv-ask-user-question",
+    "./extensions/patch-lsp.ts",
     "npm:@ian-pascoe/pi-lsp",
     "npm:pi-subagents",
     "npm:pi-pr-glance"
