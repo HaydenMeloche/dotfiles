@@ -74,6 +74,7 @@ link_file "$repo_dir/home/.pi/agent/extensions/indicator.ts" "$HOME/.pi/agent/ex
 link_file "$repo_dir/home/.pi/agent/extensions/title.ts" "$HOME/.pi/agent/extensions/title.ts"
 link_file "$repo_dir/home/.pi/agent/extensions/working.ts" "$HOME/.pi/agent/extensions/working.ts"
 link_file "$repo_dir/home/.pi/agent/extensions/links.ts" "$HOME/.pi/agent/extensions/links.ts"
+link_file "$repo_dir/home/.pi/agent/extensions/status.ts" "$HOME/.pi/agent/extensions/status.ts"
 link_file "$repo_dir/home/.pi/agent/prompts/split-commits.md" "$HOME/.pi/agent/prompts/split-commits.md"
 link_file "$repo_dir/home/.pi/agent/prompts/review.md" "$HOME/.pi/agent/prompts/review.md"
 link_file "$repo_dir/home/.codex/hooks.json" "$HOME/.codex/hooks.json"
