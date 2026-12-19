@@ -19,7 +19,7 @@
     "context": false,
     "contextBar": false,
     "tokens": false,
-    "cost": true,
+    "cost": false,
     "liveTps": false,
     "extensionSegments": true,
     "extensionStatuses": true,
