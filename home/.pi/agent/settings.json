@@ -5,7 +5,7 @@
     "https://github.com/earendil-works/pi-claude-code",
     "npm:pi-open-tui",
     "npm:pi-schedule-prompt",
-    "npm:@netandreus/pi-cursor-provider",
+    "npm:@rahularya01/pi-cursor@1.4.39",
     "npm:@jordyvanvorselen/pi-monitor",
     "npm:@fyeeme/pi-todo",
     "npm:@ogulcancelik/pi-session-recall",
@@ -33,9 +33,9 @@
     "openai-codex/gpt-6.2-astra",
     "openai-codex/gpt-6.1-terra",
     "openai-codex/gpt-6-luna",
-    "cursor/gemini-4-neon-high",
-    "cursor/gemini-4-argon-medium",
-    "cursor/gemini-4-carbon-medium",
-    "cursor/gemini-4-hydrogen-high"
+    "cursor/gemini-4-neon:high",
+    "cursor/gemini-4-argon:medium",
+    "cursor/gemini-4-carbon:medium",
+    "cursor/gemini-4-hydrogen:high"
   ]
 }
