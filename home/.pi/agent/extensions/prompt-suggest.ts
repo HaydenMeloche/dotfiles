@@ -1,10 +1,43 @@
 import { CustomEditor, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Key, matchesKey, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
-const PROMPT = `Below is the last message a coding agent sent to its user. Write the reply the user is most likely to send back: an instruction or answer from the user to the agent, never a question or offer from the agent. Keep it short and plain, lowercase is fine. If the agent asked something or offered a next step, answer it (e.g. "go ahead and build it", "yes do 1 and 3"). Reply with the user's message only, on one line, no quotes. If there's no obvious reply, reply with NONE.
+const PROMPT = `[SUGGESTION MODE: Suggest what the user might naturally type next into their coding agent.]
 
-Agent's last message:
+FIRST: Look at the user's recent messages and original request.
+
+Your job is to predict what THEY would type - not what you think they should do.
+
+THE TEST: Would they think "I was just about to type that"?
+
+EXAMPLES:
+User asked "fix the bug and run tests", bug is fixed → "run the tests"
+After code written → "try it out"
+Agent offers options → suggest the one the user would likely pick, based on conversation
+Agent asks to continue → "yes" or "go ahead"
+Task complete, obvious follow-up → "commit this" or "push it"
+After error or misunderstanding → NONE (let them assess/correct)
+
+Be specific: "run the tests" beats "continue". Name things, never their list number or letter: "fix the login timeout", not "fix 2" or "do A".
+
+NEVER SUGGEST:
+- Evaluative ("looks good", "thanks")
+- Questions ("what about...?")
+- Agent-voice ("Let me...", "I'll...", "Here's...")
+- New ideas they didn't ask about
+- Multiple sentences
+
+Reply NONE if the next step isn't obvious from what the user said.
+
+Reply NONE if a suggestion could be unsafe or inappropriate, including any sensitive topic (security incidents, credentials, harm, private data).
+
+Format: 2-12 words, match the user's style. Or NONE.
+
+Reply with ONLY the suggestion, no quotes or explanation.
+
+Conversation:
 `;
+
+const AGENT_VOICE = /^(let me|i'll|i've|i'm|i can|i would|i think|here's|here is|sure,|of course|certainly)\b/i;
 
 const CURSOR_END = /(\x1b_pi:\/fc\x07)( *)/;
 
@@ -44,32 +77,48 @@ function textOf(content: unknown) {
 		.join("\n");
 }
 
-function lastReply(ctx: ExtensionContext) {
+function conversation(ctx: ExtensionContext) {
+	const turns: string[] = [];
+	let users = 0;
+	let replied = false;
 	const branch = ctx.sessionManager.getBranch();
-	for (let i = branch.length - 1; i >= 0; i--) {
+	for (let i = branch.length - 1; i >= 0 && users < 4; i--) {
 		const entry = branch[i]!;
 		if (entry.type !== "message") continue;
 		const { role, content } = entry.message as { role: string; content: unknown };
-		if (role === "user") return "";
-		if (role !== "assistant") continue;
+		if (role !== "user" && role !== "assistant") continue;
 		const text = textOf(content).trim();
-		if (text) return text.slice(-6000);
+		if (!text) continue;
+		if (role === "user") {
+			if (!replied) return "";
+			users++;
+			turns.unshift(`User: ${text.slice(0, 1500)}`);
+		} else {
+			turns.unshift(`Agent: ${replied ? text.slice(-1500) : text.slice(-6000)}`);
+			replied = true;
+		}
 	}
-	return "";
+	return turns.join("\n\n");
+}
+
+function clean(raw: string) {
+	const text = raw.trim().split("\n")[0]?.replace(/^["'`]+|["'`]+$/g, "").trim() ?? "";
+	if (!text || /^none\b/i.test(text) || text.length > 200) return undefined;
+	if (text.endsWith("?") || AGENT_VOICE.test(text)) return undefined;
+	return text;
 }
 
 async function suggest(ctx: ExtensionContext, signal: AbortSignal) {
 	const model = ctx.modelRegistry.find("claude-code", "claude-haiku-5-5") ?? ctx.model;
 	if (!model || !ctx.modelRegistry.hasConfiguredAuth(model)) return undefined;
-	const reply = lastReply(ctx);
-	if (!reply) return undefined;
+	const recent = conversation(ctx);
+	if (!recent) return undefined;
 	const response = await ctx.modelRegistry.complete(
 		model,
-		{ messages: [{ role: "user", content: [{ type: "text", text: PROMPT + reply }], timestamp: Date.now() }] },
+		{ messages: [{ role: "user", content: [{ type: "text", text: PROMPT + recent }], timestamp: Date.now() }] },
 		{ cacheRetention: "none", signal },
 	);
-	const text = textOf(response.content).trim().split("\n")[0]?.replace(/^["'`]|["'`]$/g, "").trim();
-	return text && text !== "NONE" && text.length <= 500 ? text : undefined;
+	return clean(textOf(response.content));
 }
 
 export default function (pi: ExtensionAPI) {
