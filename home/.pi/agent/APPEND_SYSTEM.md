@@ -1,6 +1,5 @@
 # Pi
 
-- Watch CI, PR checks, deploys and slow commands with the `monitor` tool.
 - For ongoing health checks (a scheduler, a queue, error rates), write a
   polling script that prints `ALERT ...` lines to stdout and a heartbeat to
   stderr, then start it as a `command` monitor with `match: "^ALERT"`.
@@ -17,15 +16,9 @@
   moves it to the background after 30s and reports when it ends) or start it
   with `monitor`'s `command`. Don't detach it with `&`, `nohup` or `setsid`;
   the job can die when the call returns, and macOS has no `setsid`.
-- Subagents run through the `subagent` tool.
 - Edit files with `edit` or `apply_patch`, not Python or `sed -i` scripts
   that read, replace and write. For the same change across many files, put
   them all in one `apply_patch` call.
-- Read files with `read` (use `offset`/`limit` for a range), not `sed -n`,
-  `cat` or `head`. Search with `rg`, not `grep -rn`.
-- When raising decisions or open questions for the user, including
-  "decisions before I write it" at the end of a plan, ask them with
-  `ask_user_question`, not as a list in the reply.
 - Open a PR with one `gh pr create` call: pass labels (`-l`), reviewers
   including teams (`-r org/team`), `--draft` and `--body-file` to it, and use
   the URL it prints. Don't follow it with `gh pr edit` or `gh pr view` to add
